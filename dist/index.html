@@ -32,20 +32,20 @@ body[data-ai-busy="true"][data-page="game"] #status::after,body[data-network-bus
 @media(prefers-reduced-motion:reduce){.mq-spinner,.mq-auth[aria-busy="true"]>h2::after,body #status::after{animation:none!important}}
 </style><link rel="stylesheet" href="masters.css?v=masters-v3-20261105"><link rel="stylesheet" href="feedback.css?v=feedback-page-1"><style>
 #pondHelp{display:none}
-body[data-skin=pond] .board-wrap{max-width:calc((100dvh - 146px) * .83);margin-inline:auto}
-body[data-skin=pond].immersive .board-wrap{max-width:78dvh}
+body[data-skin=pond] .board-wrap{max-width:calc((100dvh - 146px) * .742);margin-inline:auto}
+body[data-skin=pond].immersive .board-wrap{max-width:71dvh}
 body[data-skin=pond] .board-inset{position:relative;background:#81c83d;overflow:hidden}
-body[data-skin=pond] #board{aspect-ratio:528/636}
-body[data-skin=pond] #pondHelp{display:block;position:absolute;top:0.6%;right:1%;width:8%;aspect-ratio:1;padding:0.7%;border:2px solid #56361d;background:linear-gradient(#c88a47,#70401c);border-radius:27%;box-shadow:inset 0 2px #ffd991;cursor:pointer}
-#pondHelp svg{display:block;width:100%}
+body[data-skin=pond] #board{aspect-ratio:1081/1455}
+body[data-skin=pond] #pondHelp{display:block;position:absolute;top:.55%;right:7.7%;width:9.7%;height:6.7%;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+#pondHelp:focus-visible{outline:3px solid white;border-radius:20%}
 #pondGuide{border:5px solid #85502b;border-radius:20px;background:#fff4d4;color:#492d17;width:min(94vw,480px);max-height:92dvh;padding:12px;text-align:center;font:600 14px system-ui}
 #pondGuide::backdrop{background:#13251299}
 #pondGuide strong{font-size:20px;line-height:40px}
 #pondGuide button{position:absolute;right:8px;top:8px;font-size:24px;width:40px;background:none;border:0;cursor:pointer}
 #pondGuide div{display:grid;align-items:center;grid-template-columns:1fr 23% 1fr;border-top:1px solid #dfbf87;padding:5px 0}
 #pondGuide span{display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3vw,14px)}
-#pondGuide svg{width:min(11vw,7vh,56px)}
-body[data-skin=pond] #board .piece>rect{stroke:#fff;stroke-width:3;fill:#ffdf5177}
+#pondGuide span>svg{width:min(11vw,7vh,56px)}
+body[data-skin=pond] #board .piece>rect[rx]{stroke:#fff;stroke-width:3;fill:#ffdf5177}
 body[data-skin=pond] #board>circle[role=button]{stroke:#fff;fill:#065854}
 body[data-skin=pond] #board>circle[r="25"]{fill:none;stroke:#bd1646}
 </style></head><body data-page="home">
@@ -96,7 +96,7 @@ body[data-skin=pond] #board>circle[r="25"]{fill:none;stroke:#bd1646}
 })();
 
 window.MQStartup={ready(){document.body.dataset.coreReady="true";n.hidden=true},failed(){if(document.body.dataset.coreReady)return;n.hidden=false;n.dataset.error="true";label.textContent="对弈功能加载较慢，基础棋盘已保留。请检查网络或重新加载。";retry.hidden=false}};setTimeout(()=>window.MQStartup.failed(),8000);document.addEventListener("click",e=>{if(document.body.dataset.coreReady)return;if(e.target.closest("button:not(#reloadStartup)")){e.preventDefault();e.stopImmediatePropagation();n.hidden=false;label.textContent="正在加载对弈功能，请稍候…";retry.hidden=false} },true);})();
-</script><script defer src="i18n-es.js?v=jianjie-20261106"></script><script defer src="i18n.js?v=four-languages-20261122"></script><script defer src="analytics-config.js?v=analytics-v1"></script><script defer src="analytics.js?v=analytics-v1"></script><script defer onerror="window.MQStartup.failed()" fetchpriority="high" src="engine.js?v=masters-20261105"></script><script defer src="terrain.js?v=fast-v1"></script><script defer src="pond.js?v=1"></script><script defer onerror="window.MQStartup.failed()" fetchpriority="high" src="app.js?v=pond1"></script><script defer src="lessons.js?v=academy18"></script><script defer src="academy.js?v=academy18"></script><script defer src="auth-memory.js?v=invite-v1"></script><script defer src="review.js?v=postgame-v2"></script><script defer src="records.js?v=feedback-1"></script><script defer src="feedback.js?v=four-languages-20261122"></script><script defer src="masters-core.js?v=masters-20261105"></script><script defer src="masters.js?v=four-languages-20261122"></script><script defer src="online.js?v=language-20261104"></script>
+</script><script defer src="i18n-es.js?v=jianjie-20261106"></script><script defer src="i18n.js?v=four-languages-20261122"></script><script defer src="analytics-config.js?v=analytics-v1"></script><script defer src="analytics.js?v=analytics-v1"></script><script defer onerror="window.MQStartup.failed()" fetchpriority="high" src="engine.js?v=masters-20261105"></script><script defer src="terrain.js?v=fast-v1"></script><script defer src="pond.js?v=03c"></script><script defer onerror="window.MQStartup.failed()" fetchpriority="high" src="app.js?v=03c"></script><script defer src="lessons.js?v=academy18"></script><script defer src="academy.js?v=academy18"></script><script defer src="auth-memory.js?v=invite-v1"></script><script defer src="review.js?v=postgame-v2"></script><script defer src="records.js?v=feedback-1"></script><script defer src="feedback.js?v=four-languages-20261122"></script><script defer src="masters-core.js?v=masters-20261105"></script><script defer src="masters.js?v=four-languages-20261122"></script><script defer src="online.js?v=language-20261104"></script>
 
 <script>
 // Skin-scoped vector icons; native controls and game handlers remain intact.
