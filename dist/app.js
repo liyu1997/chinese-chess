@@ -1,7 +1,7 @@
 let gameRecordId=crypto.randomUUID?.()||('game-'+Date.now()+'-'+Math.random().toString(36).slice(2)),gameRecordOwner=null,gameStartedAt=Date.now(),gameTrackEligible=false;
 let gameRecordLevel=2;
 let pageView='home',draftMode='ai';
-const $=id=>document.getElementById(id);let board=XQ.initial(),turn='r',selected=null,history=[],mode='ai',flipped=false,muted=true,ended=false,busy=false,epoch=0,legal=[];let drawAgreed=false,drawOffer=null,resignedSide=null,pendingResign=null;let last=null;let terrainMap='riverside';try{terrainMap=localStorage.getItem('jing-terrain-map')==='clean'?'clean':'riverside';if(localStorage.getItem('jing-terrain-map')==='vector')localStorage.setItem('jing-terrain-map','riverside')}catch{};let skin='playful';try{const savedSkin=localStorage.getItem('jing-xiangqi-skin');skin=['regal','jade','street','mascot'].includes(savedSkin)?'benteng':['serif','benteng','mocheng','sans','playful','comic11'].includes(savedSkin)?savedSkin:'playful';if(['regal','jade','street','mascot'].includes(savedSkin))localStorage.setItem('jing-xiangqi-skin','benteng')}catch{};const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);let board=XQ.initial(),turn='r',selected=null,history=[],mode='ai',flipped=false,muted=true,ended=false,busy=false,epoch=0,legal=[];let drawAgreed=false,drawOffer=null,resignedSide=null,pendingResign=null;let last=null;let terrainMap='riverside';try{terrainMap=localStorage.getItem('jing-terrain-map')==='clean'?'clean':'riverside';if(localStorage.getItem('jing-terrain-map')==='vector')localStorage.setItem('jing-terrain-map','riverside')}catch{};let skin='playful';try{const savedSkin=localStorage.getItem('jing-xiangqi-skin');skin=['regal','jade','street','mascot'].includes(savedSkin)?'benteng':['serif','benteng','mocheng','sans','playful','comic11','pond'].includes(savedSkin)?savedSkin:'playful';if(['regal','jade','street','mascot'].includes(savedSkin))localStorage.setItem('jing-xiangqi-skin','benteng')}catch{};const NS='http://www.w3.org/2000/svg';
 function node(tag,attrs={},parent=$('board')){let n=document.createElementNS(NS,tag);for(let k in attrs)n.setAttribute(tag==='image'&&k==='href'&&parent.closest('.piece-artwork')?'data-art-src':k,attrs[k]);parent.append(n);return n;}function text(content,attrs,parent){let n=node('text',attrs,parent);n.textContent=content;return n;}
 
 // A complete, interactive board never depends on any image request.
@@ -33,6 +33,7 @@ function pumpPieceImages(){
  }
 }
 function paintPiece(parent,p,pieceSkin=skin){
+ if(pieceSkin==='pond')return Pond.paint(parent,p);
  const base=node('g',{'aria-hidden':'true','pointer-events':'none',class:'piece-fallback'},parent);
  node('circle',{cy:1.5,r:25.5,fill:'#7a6546',opacity:'.18'},base);
  node('circle',{r:25.5,fill:'#fff8e6',stroke:'#c9b58e','stroke-width':1.2},base);
@@ -193,6 +194,7 @@ function layoutComic11(enabled){
   else $('gameMore').before($(id));
  }
 }
+Pond.help();
 function applySkin(){
  const comic=skin==='comic11';
  document.body.dataset.skin=skin;
@@ -200,8 +202,8 @@ function applySkin(){
  document.body.dataset.illustrated=String(!!illustratedSkins[skin]);
  document.body.dataset.terrain=skin==='playful'?terrainMap:'clean';
  document.querySelectorAll('[data-map]').forEach(b=>{const on=b.dataset.map===terrainMap;b.setAttribute('aria-pressed',String(on));b.classList.toggle('active',on)});
- $('board').setAttribute('viewBox',comic?'10 19 540 590':skin==='playful'?(terrainMap!=='clean'?'20 -8 520 640':'20 16 520 592'):'-12 -12 584 648');
- const name=comic?'简洁博弈':illustratedSkins[skin]?illustratedSkins[skin].name+' · 妙棋手系列':skin==='playful'?'玲珑将相':'凝脂白玉 · 山水相望';
+ $('board').setAttribute('viewBox',skin==='pond'?'16 -32 528 636':comic?'10 19 540 590':skin==='playful'?(terrainMap!=='clean'?'20 -8 520 640':'20 16 520 592'):'-12 -12 584 648');
+ const name=skin==='pond'?'泳池草坪':comic?'简洁博弈':illustratedSkins[skin]?illustratedSkins[skin].name+' · 妙棋手系列':skin==='playful'?'玲珑将相':'凝脂白玉 · 山水相望';
  document.querySelectorAll('.light-label,.preview-caption').forEach(el=>el.textContent=name);
  $('captures').textContent=illustratedSkins[skin]?'棋逢趣手，落子有趣。':skin==='playful'?'小小棋子，大大天地。':'落子无悔，亦可重来。';
 
@@ -243,8 +245,9 @@ function draw(){
 }
 function renderBoard(){applySkin();let visualBoard=pageView==='home'?XQ.initial():board;let svg=$('board');svg.innerHTML=`<defs><linearGradient id="red-carving" x1="0" y1="1" x2=".3" y2="0"><stop stop-color="#77271e"/><stop offset=".35" stop-color="#a13f2d"/><stop offset="1" stop-color="#ba5640"/></linearGradient><linearGradient id="black-carving" x1="0" y1="1" x2=".3" y2="0"><stop stop-color="#141c18"/><stop offset=".4" stop-color="#29332c"/><stop offset="1" stop-color="#444b40"/></linearGradient></defs>`;
 if(skin==='playful'&&terrainMap!=='clean')drawPlayfulTerrain(svg,terrainMap);
-const comic=skin==='comic11', plainGrid=comic||skin==='playful';
-let grid=node('g',{'stroke':comic?'#a9abb1':skin==='playful'?'#a39786':'#9f927a','stroke-width':comic?'.9':skin==='playful'?'.6':'.85',fill:'none'});for(let y=0;y<10;y++)node('path',{d:`M56 ${60+y*56}H504`},grid);for(let x=0;x<9;x++){let xx=56+x*56;node('path',{d:x===0||x===8?`M${xx} 60V564`:`M${xx} 60V284 M${xx} 340V564`},grid);}if(!plainGrid)node('rect',{x:51,y:55,width:458,height:514,'stroke-width':1.5},grid);for(let y of [60,452])node('path',{d:`M224 ${y}l112 112 M336 ${y}l-112 112`},grid);if(!plainGrid)for(let y of [2,3,6,7])for(let x of y===2||y===7?[1,7]:[0,2,4,6,8]){let X=56+x*56,Y=60+y*56;for(let side of [-1,1])if(x+side>=0&&x+side<9)for(let v of [-1,1])node('path',{d:`M${X+side*6} ${Y+v*12}v${-v*6}h${side*6}`},grid);}
+const comic=skin==='comic11', plainGrid=skin==='pond'||comic||skin==='playful';
+if(skin==='pond')Pond.lawn(svg);
+let grid=node('g',{'stroke':skin==='pond'?'#365e20':comic?'#a9abb1':skin==='playful'?'#a39786':'#9f927a','stroke-width':skin==='pond'?1.45:comic?'.9':skin==='playful'?'.6':'.85',fill:'none'});for(let y=0;y<10;y++)node('path',{d:`M56 ${60+y*56}H504`},grid);for(let x=0;x<9;x++){let xx=56+x*56;node('path',{d:x===0||x===8?`M${xx} 60V564`:`M${xx} 60V284 M${xx} 340V564`},grid);}if(!plainGrid)node('rect',{x:51,y:55,width:458,height:514,'stroke-width':1.5},grid);for(let y of [60,452])node('path',{d:`M224 ${y}l112 112 M336 ${y}l-112 112`},grid);if(!plainGrid)for(let y of [2,3,6,7])for(let x of y===2||y===7?[1,7]:[0,2,4,6,8]){let X=56+x*56,Y=60+y*56;for(let side of [-1,1])if(x+side>=0&&x+side<9)for(let v of [-1,1])node('path',{d:`M${X+side*6} ${Y+v*12}v${-v*6}h${side*6}`},grid);}
 // High-detail ceramic river reliefs from the approved board reference.
 if(skin==='playful'&&terrainMap==='clean'){
  const motifs=node('g',{'aria-hidden':'true','pointer-events':'none',class:'river-relief'});
@@ -267,7 +270,7 @@ document.querySelectorAll('[data-skin],[data-game-skin]').forEach(btn=>{let acti
 const repeatedSide=['r','b'].find(side=>XQ.checkStreak(history,board,side)>=5);
 $('longCheckWarning').hidden=pageView!=='game'||ended||!repeatedSide;
 $('longCheckWarning').textContent=repeatedSide?`${repeatedSide==='r'?'红方':'黑方'}已连续将军 ${XQ.checkStreak(history,board,repeatedSide)} 回合，请变换走法，勿反复长将。`:'';$('opponent').textContent=mode==='ai'?`山隐 · ${XQ.levels[Number($('level').value)]?.name.split(' · ')[1]||'棋友'}`:'同屏 · 棋友';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===draftMode));$('level').disabled=draftMode!=='ai';syncLevelPicker();$('statusIcon').style.fontFamily=skin==='serif'?'PieceSerif,serif':'PieceSans,sans-serif';$('statusIcon').textContent=turn==='r'?'帥':'將';$('statusIcon').style.color=turn==='r'?'#933f36':'#414a40';if(skin==='sans'){$('statusIcon').textContent='';const icon=node('svg',{viewBox:'-29 -30 58 61',style:'width:43px;height:43px'},$('statusIcon'));paintPiece(icon,turn+'k');}if(illustratedSkins[skin]){$('statusIcon').textContent='';let icon=node('svg',{viewBox:'-28 -28 56 56',width:38,height:38},$('statusIcon'));paintPiece(icon,turn+'k');}if(skin==='playful'){$('statusIcon').textContent='';let icon=node('svg',{viewBox:'-26 -26 52 52',width:34,height:34},$('statusIcon'));paintPiece(icon,turn+'k');}if(!ended){$('status').textContent=busy?(Number($('level').value)>=5?`山隐正在凝思（最多约${XQ.thinkingBudget(board,XQ.levels[Number($('level').value)],{plies:history.length}).time/1000}秒）…`:'山隐正在凝思…'):(comic&&turn==='r'?'轮到你了！':turn==='r'?'请朱方落子':'请墨方落子');$('hint').textContent=XQ.check(board,turn)?'将军！请先解将':selected?'选择亮起的位置落子':comic?(turn==='r'?'红方走棋':'黑方走棋'):'轻触棋子，查看可行之处';}window.MQOnline?.render();}
-document.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{window.MQAnalytics?.track('skin_changed',{from_skin:skin,to_skin:btn.dataset.skin});skin=btn.dataset.skin;try{localStorage.setItem('jing-xiangqi-skin',skin)}catch{}draw();toast('已切换为'+({serif:'温玉雅宋',sans:'疏朗 · 黑体',playful:'玲珑将相',benteng:'妙棋手',mocheng:'墨橙圆章',comic11:'简洁博弈'}[skin]));});
+document.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{window.MQAnalytics?.track('skin_changed',{from_skin:skin,to_skin:btn.dataset.skin});skin=btn.dataset.skin;try{localStorage.setItem('jing-xiangqi-skin',skin)}catch{}draw();toast('已切换为'+({serif:'温玉雅宋',sans:'疏朗 · 黑体',playful:'玲珑将相',benteng:'妙棋手',mocheng:'墨橙圆章',comic11:'简洁博弈',pond:'泳池草坪'}[skin]));});
 $('board').onclick=e=>{let p=$('board').createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform($('board').getScreenCTM().inverse());let x=Math.round((p.x-56)/56),y=Math.round((p.y-60)/56);if(flipped){x=8-x;y=9-y}if(x>=0&&x<9&&y>=0&&y<10)click(x,y)};
 function click(x,y){if(mode==='online'&&!window.MQOnline?.canMove())return;if(pageView!=='game'||ended||busy||mode==='ai'&&turn==='b')return;if(board[y][x]?.[0]===turn){selected=selected?.x===x&&selected?.y===y?null:{x,y};draw();return}if(selected){let m=legal.find(m=>m.x===selected.x&&m.y===selected.y&&m.X===x&&m.Y===y);if(m){if(mode==='online'){window.MQOnline.move(m);return}move(m);computer()}else toast('此处不可落子')}}
 function audio(){if(muted)return;try{let ctx=window.audioCtx||(window.audioCtx=new (window.AudioContext||window.webkitAudioContext)());ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(680,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(210,ctx.currentTime+.1);g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.14);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.15)}catch{}}
@@ -566,6 +569,7 @@ scheduleHomeSkinFold();
 
 // Controls are live only after all core handlers are installed.
 window.MQStartup?.ready();
+
 
 
 
