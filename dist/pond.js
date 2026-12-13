@@ -1,14 +1,9 @@
 // 03C. Source rectangles are in the supplied 1081x1455 photograph's pixel space.
 const Pond = (() => {
- const xs=[107,220,330,439,540,641,750,860,974];
+ const xs=Array.from({length:9},(_,i)=>107+108.375*i);
  const sourceY=[298,388,480,568,664,767,857,958,1051,1148];
 
- const frames={
-  br:[32,19,128,154],bh:[237,21,102,149],be:[416,17,128,158],ba:[627,23,89,145],
-  bk:[800,8,128,176],bc:[981,31,150,130],bp:[1192,22,111,147],
-  rr:[31,216,129,143],rh:[231,213,114,150],re:[430,209,100,157],ra:[619,222,106,132],
-  rk:[779,200,169,175],rc:[972,198,167,180],rp:[1190,230,116,116]
- };
+ const frames={"br":[8,8,256,308],"bh":[408,8,204,298],"be":[808,8,258,316],"ba":[1208,8,178,290],"bk":[1608,8,256,352],"bc":[2008,8,300,260],"bp":[2408,8,222,294],"rr":[8,408,258,286],"rh":[408,408,228,300],"re":[808,408,200,314],"ra":[1208,408,222,264],"rk":[1608,408,338,350],"rc":[2008,408,334,360],"rp":[2408,408,232,232]};
  const names={k:['疯狂戴夫','僵王博士'],a:['向日葵','铁桶僵尸'],e:['高坚果','巨人僵尸'],h:['大嘴花','海豚骑士'],r:['机枪射手','冰车僵尸'],c:['西瓜投手','投石车僵尸'],p:['豌豆射手','普通僵尸']};
  let inset=80,height=727.5,ys=sourceY;
  // Fit the playing area to the viewport while keeping the sprite aspect ratio fixed.
@@ -16,7 +11,7 @@ const Pond = (() => {
   const side=innerWidth>1100 || (innerWidth>innerHeight && innerHeight<620);
   height=inGame ? (side?595:Math.max(595,Math.min(832,(innerHeight-148)*500/innerWidth))) : 727.5;
   inset=inGame?Math.min(101,80+(height-595)*.13):149;
-  ys=inGame?sourceY.map(y=>2*(inset+(y-298)*(height-2*inset)/850)):sourceY;
+  ys=inGame?sourceY.map((_,i)=>2*(inset+i*(height-2*inset)/9)):sourceY;
   rows=boundaries(ys);
   const board=document.getElementById('board');
   board.style.setProperty('--pond-height',height);
@@ -34,7 +29,7 @@ const Pond = (() => {
  }
  function piece(id,size=51){
   const [x,y,w,h]=frames[id],scale=size/Math.max(w,h),width=w*scale,height=h*scale;
-  return `<svg style="width:${width}px!important;height:${height}px!important;overflow:hidden!important" pointer-events="none" x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden"><image width="1344" height="384" href="pond-pieces.webp"/></svg>`;
+  return `<svg style="width:${width}px!important;height:${height}px!important;overflow:hidden!important" pointer-events="none" x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden"><image width="2800" height="800" href="pond-hd.webp"/></svg>`;
  }
  let grass;
  function lawn(svg){
@@ -45,23 +40,31 @@ const Pond = (() => {
     const ctx=tile.getContext('2d');
     for(let i=0;i<2;i++)for(let j=0;j<2;j++){
      ctx.setTransform(i?-1:1,0,0,j?-1:1,i?440:0,j?200:0);
-     ctx.drawImage(grass,345,321,74,56,0,0,220,100);
+     ctx.drawImage(grass,290,321,220,100,0,0,220,100);
     }
     document.body.style.setProperty('--turf','url('+tile.toDataURL()+')');
    };
-   grass.src='pond-lawn.webp';
+   grass.src='garden-lawn.webp';
   }
-  // Keep flowers and the tiled roof outside the playing grid.
-  const strip=(src,end,y,h)=>`<svg x="0" y="${y}" style="width:540.5px!important;height:${h}px!important;overflow:hidden!important" width="540.5" height="${h}" viewBox="0 ${src} 1081 ${end-src}" preserveAspectRatio="none"><image width="1081" height="1455" href="pond-lawn.webp"/></svg>`;
-  const content=ys===sourceY?'<image width="540.5" height="727.5" href="pond-lawn.webp"/>':
-   strip(0,129,0,inset-31)+strip(298-31*850/(height-2*inset),1148+31*850/(height-2*inset),inset-31,height-2*inset+62)+strip(1326,1455,height-inset+31,inset-31);
-  svg.insertAdjacentHTML('beforeend','<g pointer-events="none">'+content+'</g>');
+  const X=xs.map(v=>v/2),Y=ys.map(v=>v/2);
+  const river=Y[5]-Y[4];
+  const lines=Y.map(y=>'M'+X[0]+' '+y+'H'+X[8]);
+  X.forEach(x=>lines.push(`M${x} ${Y[0]}V${Y[4]} M${x} ${Y[5]}V${Y[9]}`));
+  for(const i of [0,7])lines.push(`M${X[3]} ${Y[i]}L${X[5]} ${Y[i+2]}M${X[5]} ${Y[i]}L${X[3]} ${Y[i+2]}`);
+  svg.insertAdjacentHTML('beforeend',`<g pointer-events="none">
+    <image width="540.5" height="${height}" preserveAspectRatio="none" href="garden-lawn.webp"/>
+    <path d="${lines.join(' ')}" fill="none" stroke="#102507" stroke-width="1.85" stroke-linecap="round"/>
+    <image x="53.5" y="${Y[4]}" width="433.5" height="${river}" preserveAspectRatio="none" href="garden-water.webp"/>
+  </g>`);
  }
+
  function place(g,id,x,y,flip){
   const col=flip?8-x:x,row=flip?9-y:y;
   const left=(cols[col]-xs[col])/2,top=(rows[row]-ys[row])/2;
   const width=(cols[col+1]-cols[col])/2,height=(rows[row+1]-rows[row])/2;
-  g.insertAdjacentHTML('beforeend',piece(id,ys===sourceY?48:Math.min(58,(width-1)*Math.max(...frames[id].slice(2))/frames[id][2],height+1))+
+  const size=ys===sourceY?48:Math.min(68,(width-.8)*Math.max(...frames[id].slice(2))/frames[id][2],height-.6);
+  const [,,w,h]=frames[id],scale=size/Math.max(w,h);
+  g.insertAdjacentHTML("beforeend",`<ellipse cy="${scale*h*.43}" rx="${scale*w*.415}" ry="${scale*h*.071}" fill="#183903" opacity=".34" pointer-events="none"/>`+piece(id,size)+
    `<rect x="${left}" y="${top}" width="${width}" height="${height}" fill="transparent" pointer-events="all"/>`);
  }
  function help(){
