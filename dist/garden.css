@@ -60,7 +60,7 @@ body[data-skin=pond] #gamePage {
  isolation:isolate;
 }
 body[data-skin=pond] #gamePage:before{
- content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#29800050,transparent 42% 58%,#29800050),url(pond08-grass.webp) center / 340px 420px
+ content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#29800050,transparent 42% 58%,#29800050),url(pond08-grass.webp?v=2) center / 240px 485px
 }
 body[data-skin=pond] #gamePage:after{
  content:"";position:absolute;z-index:-1;left:50%;transform:translateX(-50%);width:var(--fw);top:var(--fy);height:calc(var(--fw)*2.168);background:url(pond08-field.webp) top center / 100% auto no-repeat
